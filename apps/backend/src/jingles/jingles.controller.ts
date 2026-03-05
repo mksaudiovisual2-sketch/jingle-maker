@@ -43,4 +43,9 @@ export class JinglesController {
   solicitarProducao(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.jingles.solicitarProducao(user, id);
   }
+
+  @Post(':id/regenerar')
+  regenerar(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.jingles.regenerate(user, id);
+  }
 }

@@ -95,4 +95,9 @@ export const jinglesApi = {
     api<Jingle>(`/jingles/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   solicitarProducao: (id: string) =>
     api<Jingle>(`/jingles/${id}/solicitar-producao`, { method: 'POST' }),
+  regenerar: (id: string) =>
+    api<Jingle & { letraEstruturada?: { verso: string[]; refrao: string; callToAction: string; raw: string } }>(
+      `/jingles/${id}/regenerar`,
+      { method: 'POST' },
+    ),
 };

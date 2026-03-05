@@ -15,11 +15,28 @@ export default function JingleDetail() {
   const [jingle, setJingle] = useState<Jingle | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [regenLoading, setRegenLoading] = useState(false);
   const [error, setError] = useState('');
+  const [nomeEmpresa, setNomeEmpresa] = useState('');
+  const [segmento, setSegmento] = useState('');
+  const [estilo, setEstilo] = useState<'animado' | 'emocional' | 'moderno'>('moderno');
+  const [publicoAlvo, setPublicoAlvo] = useState('');
+  const [diferenciais, setDiferenciais] = useState('');
 
   useEffect(() => {
     if (!id) return;
-    jinglesApi.get(id).then(setJingle).catch(() => setError('Projeto não encontrado')).finally(() => setLoading(false));
+    jinglesApi
+      .get(id)
+      .then((data) => {
+        setJingle(data);
+        setNomeEmpresa(data.nomeEmpresa);
+        setSegmento(data.segmento);
+        setEstilo(data.estilo as 'animado' | 'emocional' | 'moderno');
+        setPublicoAlvo(data.publicoAlvo);
+        setDiferenciais(data.diferenciais);
+      })
+      .catch(() => setError('Projeto não encontrado'))
+      .finally(() => setLoading(false));
   }, [id]);
 
   const solicitarProducao = async () => {
@@ -33,6 +50,32 @@ export default function JingleDetail() {
       setError(err instanceof Error ? err.message : 'Erro ao solicitar');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const salvarERegenerar = async () => {
+    if (!id || !jingle) return;
+    setRegenLoading(true);
+    setError('');
+    try {
+      const updated = await jinglesApi.update(id, {
+        nomeEmpresa,
+        segmento,
+        estilo,
+        publicoAlvo,
+        diferenciais,
+      });
+      const regenerated = await jinglesApi.regenerar(id);
+      setJingle(regenerated);
+      setNomeEmpresa(regenerated.nomeEmpresa);
+      setSegmento(regenerated.segmento);
+      setEstilo(regenerated.estilo as 'animado' | 'emocional' | 'moderno');
+      setPublicoAlvo(regenerated.publicoAlvo);
+      setDiferenciais(regenerated.diferenciais);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao regerar letra');
+    } finally {
+      setRegenLoading(false);
     }
   };
 
@@ -79,7 +122,7 @@ export default function JingleDetail() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: '1.1fr 0.9fr',
           gap: 24,
         }}
       >
@@ -93,10 +136,102 @@ export default function JingleDetail() {
               borderRadius: 'var(--radius)',
             }}
           >
-            <p><strong>Público-alvo:</strong> {jingle.publicoAlvo}</p>
-            <p><strong>Estilo:</strong> {jingle.estilo}</p>
-            {jingle.diferenciais && (
-              <p><strong>Diferenciais:</strong> {jingle.diferenciais}</p>
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem' }}>Nome da empresa</label>
+            <input
+              type="text"
+              value={nomeEmpresa}
+              onChange={(e) => setNomeEmpresa(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                marginBottom: 12,
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                color: 'var(--text)',
+              }}
+            />
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem' }}>Segmento</label>
+            <input
+              type="text"
+              value={segmento}
+              onChange={(e) => setSegmento(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                marginBottom: 12,
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                color: 'var(--text)',
+              }}
+            />
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem' }}>Estilo</label>
+            <select
+              value={estilo}
+              onChange={(e) => setEstilo(e.target.value as typeof estilo)}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                marginBottom: 12,
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                color: 'var(--text)',
+              }}
+            >
+              <option value="animado">Animado</option>
+              <option value="emocional">Emocional</option>
+              <option value="moderno">Moderno</option>
+            </select>
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem' }}>Público-alvo</label>
+            <input
+              type="text"
+              value={publicoAlvo}
+              onChange={(e) => setPublicoAlvo(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                marginBottom: 12,
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                color: 'var(--text)',
+              }}
+            />
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem' }}>Diferenciais</label>
+            <textarea
+              value={diferenciais}
+              onChange={(e) => setDiferenciais(e.target.value)}
+              rows={3}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                marginBottom: 8,
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                color: 'var(--text)',
+                resize: 'vertical',
+              }}
+            />
+            {jingle.status === 'draft' && (
+              <button
+                type="button"
+                onClick={salvarERegenerar}
+                disabled={regenLoading}
+                style={{
+                  marginTop: 8,
+                  padding: '8px 18px',
+                  background: 'var(--primary)',
+                  border: 'none',
+                  borderRadius: 'var(--radius)',
+                  color: 'white',
+                  fontWeight: 600,
+                }}
+              >
+                {regenLoading ? 'Gerando...' : 'Salvar briefing e gerar novamente'}
+              </button>
             )}
           </div>
         </div>
@@ -112,7 +247,7 @@ export default function JingleDetail() {
               fontFamily: 'inherit',
             }}
           >
-            {jingle.letraGerada || '— Nenhuma letra gerada ainda. Edite o projeto e gere novamente.'}
+            {jingle.letraGerada || '— Nenhuma letra gerada ainda. Edite o briefing e gere novamente.'}
           </div>
         </div>
       </div>

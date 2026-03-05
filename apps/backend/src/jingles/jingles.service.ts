@@ -5,7 +5,6 @@ import { UsageService } from '../users/usage.service';
 import { CurrentUserPayload } from '../auth/decorators/current-user.decorator';
 import { CreateJingleDto } from './dto/create-jingle.dto';
 import { UpdateJingleDto } from './dto/update-jingle.dto';
-import { JingleStatus } from '@prisma/client';
 
 @Injectable()
 export class JinglesService {
@@ -81,5 +80,38 @@ export class JinglesService {
 
   async getUsage(user: CurrentUserPayload) {
     return this.usage.canGenerate(user.id, user.plano);
+  }
+
+  async regenerate(user: CurrentUserPayload, id: string) {
+    const jingle = await this.findOne(user, id);
+
+    if (jingle.status !== 'draft') {
+      throw new BadRequestException('Só é possível regerar letras para projetos em rascunho.');
+    }
+
+    const { allowed } = await this.usage.canGenerate(user.id, user.plano);
+    if (!allowed) {
+      throw new ForbiddenException('Limite de gerações do plano atingido para este mês.');
+    }
+
+    const letraEstruturada = this.generator.generate({
+      nomeEmpresa: jingle.nomeEmpresa,
+      segmento: jingle.segmento,
+      estilo: jingle.estilo,
+      publicoAlvo: jingle.publicoAlvo,
+      diferenciais: jingle.diferenciais,
+    });
+
+    const updated = await this.prisma.jingle.update({
+      where: { id: jingle.id },
+      data: {
+        letraGerada: letraEstruturada.raw,
+        status: 'draft',
+      },
+    });
+
+    await this.usage.incrementUsage(user.id);
+
+    return { ...updated, letraEstruturada };
   }
 }
