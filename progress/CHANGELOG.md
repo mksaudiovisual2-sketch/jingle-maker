@@ -17,3 +17,4 @@ Use este arquivo para marcar tarefas concluídas (copie a linha da task e adicio
 - [x] 2.1 Endpoint GET /auth/me — implementado; retorna usuário com plano real do banco
 - [x] 2.2 Exibir plano e uso no header — frontend chama /auth/me ao carregar e após login/register; Layout exibe "X de Y" ou "X usadas" (ilimitado)
 - [x] SETUP.md em progress/ — passos para npm install, DATABASE_URL, migrate, seed e npm run dev
+- [x] 2.3 Editar briefing e regerar letra — backend com `POST /jingles/:id/regenerar` consumindo nova geração e respeitando limite; frontend com briefing editável e botão “Salvar briefing e gerar novamente” na tela de detalhe

@@ -25,8 +25,8 @@
 - **JingleGeneratorService**: gera letra por **templates por estilo** (animado, emocional, moderno), sem IA externa ainda; estrutura em verso, refrão e call to action; arquitetura preparada para conectar OpenAI depois.
 
 ### Endpoints
-- Auth: `POST /auth/register`, `POST /auth/login`.
-- Jingles: `POST /jingles`, `GET /jingles`, `GET /jingles/:id`, `PATCH /jingles/:id`, `POST /jingles/:id/solicitar-producao`.
+- Auth: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`.
+- Jingles: `POST /jingles`, `GET /jingles`, `GET /jingles/:id`, `PATCH /jingles/:id`, `POST /jingles/:id/solicitar-producao`, `POST /jingles/:id/regenerar`.
 - Admin: `PATCH /admin/jingles/:id/status`.
 - Planos: `GET /plans`.
 
@@ -50,10 +50,10 @@
 ### Backend (apps/backend)
 - **Prisma**: schema com `User`, `Jingle`, `UsageCount`; enums Role, JingleStatus, JingleEstilo.
 - **PrismaModule** global e **PrismaService**.
-- **Auth**: RegisterDto, LoginDto, AuthService (bcrypt + JWT), AuthController, JwtStrategy, JwtAuthGuard (global), Public/CurrentUser/Roles decorators, RolesGuard.
+- **Auth**: RegisterDto, LoginDto, AuthService (bcrypt + JWT), AuthController, JwtStrategy, JwtAuthGuard (global), Public/CurrentUser/Roles decorators, RolesGuard, endpoint `GET /auth/me`.
 - **Users**: UsageService (contagem mensal, canGenerate, incrementUsage).
 - **Plans**: PlansService, PlansController, GET /plans (público).
-- **Jingles**: CreateJingleDto, UpdateJingleDto, UpdateStatusDto; JinglesService (create com checagem de limite, findAll, findOne, update, solicitarProducao, getUsage); JingleGeneratorService (templates por estilo, LetraEstruturada); JinglesController com todas as rotas; rotas protegidas por JWT.
+- **Jingles**: CreateJingleDto, UpdateJingleDto, UpdateStatusDto; JinglesService (create com checagem de limite, findAll, findOne, update, solicitarProducao, getUsage, regenerate); JingleGeneratorService (templates por estilo, LetraEstruturada); JinglesController com todas as rotas, incluindo `POST /jingles/:id/regenerar`; rotas protegidas por JWT.
 - **Admin**: AdminController (PATCH status), AdminService, rota protegida por RolesGuard (admin).
 - **App**: ValidationPipe global, CORS, APP_GUARD JwtAuthGuard.
 - **Seed**: usuário admin (admin@mks.app / admin123).
@@ -61,11 +61,11 @@
 
 ### Frontend (apps/frontend)
 - **Vite + React + TypeScript**, proxy `/api` → backend.
-- **AuthContext**: login, register, logout, token no localStorage, user derivado do JWT.
-- **API client** (`lib/api.ts`): auth, plans, jingles (list, get, usage, create, update, solicitarProducao).
+- **AuthContext**: login, register, logout, token no localStorage, user derivado de `/auth/me` (plano real do banco).
+- **API client** (`lib/api.ts`): auth (`/auth/login`, `/auth/register`, `/auth/me`), plans, jingles (list, get, usage, create, update, solicitarProducao, regenerar).
 - **Rotas**: login, register, plans (públicas); área privada com Layout (header com nav e logout).
-- **Páginas**: Login, Register, Dashboard (uso do mês + projetos recentes), JinglesList, JingleNew (formulário de briefing + limite), JingleDetail (briefing + letra + “Solicitar produção”), Plans (cards dos planos).
-- **UX**: tema escuro, exibição “X de Y usadas” no dashboard e na criação.
+- **Páginas**: Login, Register, Dashboard (uso do mês + projetos recentes), JinglesList, JingleNew (formulário de briefing + limite), JingleDetail (briefing editável + botão “Salvar briefing e gerar novamente” + letra + “Solicitar produção”), Plans (cards dos planos).
+- **UX**: tema escuro, exibição “X de Y usadas” no dashboard, na criação e no header.
 
 ### Documentação
 - **README.md** na raiz: setup, regras, endpoints, conta admin, futuro.
@@ -109,7 +109,7 @@
 | Frontend telas | Feito  | Login, register, dashboard, jingles, planos, detalhe |
 | Seed admin     | Feito  | admin@mks.app |
 | Rodar local    | Pendente | .env + migrate + seed |
-| Editar + regerar letra | Pendente | Definir regra de cota |
+| Editar + regerar letra | Feito  | Regra: regerar consome nova geração e respeita limite mensal |
 | Tela admin     | Pendente | Frontend para status |
 | Testes         | Pendente | Backend (e frontend opcional) |
 | Stripe/créditos/upload | Futuro | Roadmap |

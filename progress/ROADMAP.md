@@ -21,7 +21,7 @@ Roadmap em tarefas sequenciais para seguir task por task. Cada item é uma unida
 |---|------|-----------|------------------------|
 | 2.1 | **Endpoint “me” (perfil)** | GET /auth/me (ou /users/me) retornando usuário atual com plano real do banco. | Frontend pode exibir plano correto no header. |
 | 2.2 | **Exibir plano e uso no header** | Usar “me” ou dados já disponíveis para mostrar plano e “X de Y usadas” (ou “ilimitado”) no Layout. | Usuário vê limite sem entrar no dashboard. |
-| 2.3 | **Editar briefing e regerar letra** | Definir regra: ao “gerar novamente” (ex.: botão na tela de detalhe), consumir cota de novo ou permitir 1 regeração sem cota. Implementar no backend (ex.: PATCH + flag ou POST /jingles/:id/regenerar) e botão no frontend. | Cliente consegue ajustar briefing e obter nova letra conforme regra. |
+| 2.3 | **Editar briefing e regerar letra** | Regra adotada: **regerar consome mais uma geração** e respeita o limite mensal do plano. Implementado endpoint `POST /jingles/:id/regenerar` e fluxo na tela de detalhe com briefing editável. | Cliente consegue ajustar briefing e obter nova letra conforme regra. |
 | 2.4 | **Mensagens de erro e loading** | Padronizar mensagens de erro da API (ex.: 403 limite, 404 projeto) e estados de loading nos botões/telas. | Erros legíveis e sem tela travada. |
 
 ---
