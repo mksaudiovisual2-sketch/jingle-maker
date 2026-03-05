@@ -27,7 +27,7 @@
 ### Endpoints
 - Auth: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`.
 - Jingles: `POST /jingles`, `GET /jingles`, `GET /jingles/:id`, `PATCH /jingles/:id`, `POST /jingles/:id/solicitar-producao`, `POST /jingles/:id/regenerar`.
-- Admin: `PATCH /admin/jingles/:id/status`.
+- Admin: `GET /admin/jingles`, `PATCH /admin/jingles/:id/status`.
 - Planos: `GET /plans`.
 
 ### Futuro (deixar preparado)
@@ -54,7 +54,7 @@
 - **Users**: UsageService (contagem mensal, canGenerate, incrementUsage).
 - **Plans**: PlansService, PlansController, GET /plans (público).
 - **Jingles**: CreateJingleDto, UpdateJingleDto, UpdateStatusDto; JinglesService (create com checagem de limite, findAll, findOne, update, solicitarProducao, getUsage, regenerate); JingleGeneratorService (templates por estilo, LetraEstruturada); JinglesController com todas as rotas, incluindo `POST /jingles/:id/regenerar`; rotas protegidas por JWT.
-- **Admin**: AdminController (PATCH status), AdminService, rota protegida por RolesGuard (admin).
+- **Admin**: AdminController (GET list + PATCH status), AdminService, rota protegida por RolesGuard (admin).
 - **App**: ValidationPipe global, CORS, APP_GUARD JwtAuthGuard.
 - **Seed**: usuário admin (admin@mks.app / admin123).
 - **.env.example** com DATABASE_URL, JWT_SECRET, PORT, FRONTEND_URL.
@@ -62,10 +62,10 @@
 ### Frontend (apps/frontend)
 - **Vite + React + TypeScript**, proxy `/api` → backend.
 - **AuthContext**: login, register, logout, token no localStorage, user derivado de `/auth/me` (plano real do banco).
-- **API client** (`lib/api.ts`): auth (`/auth/login`, `/auth/register`, `/auth/me`), plans, jingles (list, get, usage, create, update, solicitarProducao, regenerar).
+- **API client** (`lib/api.ts`): auth (`/auth/login`, `/auth/register`, `/auth/me`), plans, jingles (list, get, usage, create, update, solicitarProducao, regenerar) e `adminApi` (listar jingles + atualizar status).
 - **Rotas**: login, register, plans (públicas); área privada com Layout (header com nav e logout).
-- **Páginas**: Login, Register, Dashboard (uso do mês + projetos recentes), JinglesList, JingleNew (formulário de briefing + limite), JingleDetail (briefing editável + botão “Salvar briefing e gerar novamente” + letra + “Solicitar produção”), Plans (cards dos planos).
-- **UX**: tema escuro, exibição “X de Y usadas” no dashboard, na criação e no header.
+- **Páginas**: Login, Register, Dashboard (uso do mês + projetos recentes), JinglesList, JingleNew (formulário de briefing + limite), JingleDetail (briefing editável + botão “Salvar briefing e gerar novamente” + letra + “Solicitar produção”), Plans (cards dos planos), **AdminJingles** (rota `/admin`).
+- **UX**: tema escuro, exibição “X de Y usadas” no dashboard, na criação e no header; link para área admin visível apenas para `role = admin`.
 
 ### Documentação
 - **README.md** na raiz: setup, regras, endpoints, conta admin, futuro.
@@ -106,7 +106,7 @@
 | Jingles CRUD   | Feito  | Inclui solicitar-producao |
 | JingleGenerator| Feito  | Templates por estilo, sem IA |
 | Admin status   | Feito  | PATCH no backend |
-| Frontend telas | Feito  | Login, register, dashboard, jingles, planos, detalhe |
+| Frontend telas | Feito  | Login, register, dashboard, jingles, planos, detalhe, admin |
 | Seed admin     | Feito  | admin@mks.app |
 | Rodar local    | Pendente | .env + migrate + seed |
 | Editar + regerar letra | Feito  | Regra: regerar consome nova geração e respeita limite mensal |

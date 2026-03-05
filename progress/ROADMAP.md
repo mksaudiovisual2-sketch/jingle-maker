@@ -31,7 +31,7 @@ Roadmap em tarefas sequenciais para seguir task por task. Cada item é uma unida
 | # | Task | Descrição | Critério de conclusão |
 |---|------|-----------|------------------------|
 | 3.1 | **Área admin no frontend** | Rota /admin (só para role admin): listar jingles (todos ou filtros), alterar status em formulário ou dropdown. Chamar PATCH /admin/jingles/:id/status. | Admin altera status pela interface. |
-| 3.2 | **Listagem admin com filtros** | Filtro por status (draft, aguardando_producao, etc.) e busca por empresa. | Operação diária mais rápida. |
+| 3.2 | **Listagem admin com filtros** | Filtro por status (draft, aguardando_producao, etc.) e busca por empresa. (**Implementado junto com 3.1 na tela AdminJingles**) | Operação diária mais rápida. |
 
 ---
 
