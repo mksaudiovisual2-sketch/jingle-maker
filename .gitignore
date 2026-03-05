@@ -10,3 +10,4 @@ coverage
 .vscode
 *.tsbuildinfo
 prisma/migrations/**/migration_lock.toml
+.VSCodeCounter
