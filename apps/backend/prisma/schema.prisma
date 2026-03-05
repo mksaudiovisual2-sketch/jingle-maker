@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  client
+}
+
+enum JingleStatus {
+  draft
+  aguardando_producao
+  em_producao
+  finalizado
+}
+
+enum JingleEstilo {
+  animado
+  emocional
+  moderno
+}
+
+model User {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senha     String
+  plano     String   @default("start") // start | pro | premium
+  role      Role     @default(client)
+  createdAt DateTime @default(now())
+
+  jingles Jingle[]
+}
+
+model Jingle {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nomeEmpresa     String
+  segmento        String
+  estilo          JingleEstilo
+  publicoAlvo     String
+  diferenciais    String
+  letraGerada     String?      // JSON ou texto estruturado
+  status          JingleStatus @default(draft)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([userId, createdAt])
+}
+
+model UsageCount {
+  id        String   @id @default(cuid())
+  userId    String
+  yearMonth String   // "2025-03"
+  count     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, yearMonth])
+  @@index([userId, yearMonth])
+}

@@ -1,0 +1,25 @@
+{
+  "name": "mks-audio-marketing",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MKS Áudio Marketing - Plataforma SaaS para geração de letras de jingle",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm run dev -w @mks/backend",
+    "dev:frontend": "npm run dev -w @mks/frontend",
+    "build": "npm run build -w @mks/backend && npm run build -w @mks/frontend",
+    "db:generate": "npm run db:generate -w @mks/backend",
+    "db:migrate": "npm run db:migrate -w @mks/backend",
+    "db:studio": "npm run db:studio -w @mks/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
