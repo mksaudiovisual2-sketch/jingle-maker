@@ -101,3 +101,27 @@ export const jinglesApi = {
       { method: 'POST' },
     ),
 };
+
+export interface AdminJingle extends Jingle {
+  user: {
+    id: string;
+    nome: string;
+    email: string;
+    plano: string;
+  };
+}
+
+export const adminApi = {
+  listJingles: (params?: { status?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.q) qs.set('q', params.q);
+    const search = qs.toString();
+    return api<AdminJingle[]>(`/admin/jingles${search ? `?${search}` : ''}`);
+  },
+  updateStatus: (id: string, status: string) =>
+    api<AdminJingle>(`/admin/jingles/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+};

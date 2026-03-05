@@ -8,6 +8,7 @@ import JinglesList from './pages/JinglesList';
 import JingleNew from './pages/JingleNew';
 import JingleDetail from './pages/JingleDetail';
 import Plans from './pages/Plans';
+import AdminJingles from './pages/AdminJingles';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { token, isLoading } = useAuth();
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="jingles" element={<JinglesList />} />
         <Route path="jingles/new" element={<JingleNew />} />
         <Route path="jingles/:id" element={<JingleDetail />} />
+        <Route path="admin" element={<AdminJingles />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

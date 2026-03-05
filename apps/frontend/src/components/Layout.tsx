@@ -43,6 +43,7 @@ export default function Layout() {
           <Link to="/jingles">Projetos</Link>
           <Link to="/jingles/new">Novo jingle</Link>
           <Link to="/plans">Planos</Link>
+          {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
           <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
             {user?.nome} · {user?.plano}
             {usageText != null && ` · ${usageText}`}
