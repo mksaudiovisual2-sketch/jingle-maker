@@ -19,7 +19,7 @@ export class UsageService {
     return record?.count ?? 0;
   }
 
-  async getLimitForPlan(planSlug: string): number | null {
+  async getLimitForPlan(planSlug: string): Promise<number | null> {
     const plan = getPlanBySlug(planSlug);
     if (!plan) return 0;
     return plan.generationsPerMonth;

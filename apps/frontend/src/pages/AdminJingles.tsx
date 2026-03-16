@@ -41,8 +41,8 @@ export default function AdminJingles() {
     setError('');
     try {
       const res = await adminApi.listJingles({
-        status: override?.status ?? status || undefined,
-        q: override?.q ?? q || undefined,
+        status: (override?.status ?? status) || undefined,
+        q: (override?.q ?? q) || undefined,
       });
       setItems(res);
     } catch (err) {

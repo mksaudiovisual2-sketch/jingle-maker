@@ -27,7 +27,7 @@ export default function JingleDetail() {
     if (!id) return;
     jinglesApi
       .get(id)
-      .then((data) => {
+      .then((data: Jingle) => {
         setJingle(data);
         setNomeEmpresa(data.nomeEmpresa);
         setSegmento(data.segmento);
@@ -58,7 +58,7 @@ export default function JingleDetail() {
     setRegenLoading(true);
     setError('');
     try {
-      const updated = await jinglesApi.update(id, {
+      await jinglesApi.update(id, {
         nomeEmpresa,
         segmento,
         estilo,

@@ -1,4 +1,6 @@
-const BASE = '/api';
+/// <reference types="vite/client" />
+
+const BASE = import.meta.env.VITE_API_BASE || '/api';
 
 function getToken(): string | null {
   return localStorage.getItem('token');
@@ -76,22 +78,24 @@ export interface Usage {
   limit: number | null;
 }
 
+interface CreateJingleData {
+  nomeEmpresa: string;
+  segmento: string;
+  estilo: string;
+  publicoAlvo: string;
+  diferenciais: string;
+}
+
 export const jinglesApi = {
   list: () => api<Jingle[]>('/jingles'),
   get: (id: string) => api<Jingle>(`/jingles/${id}`),
   usage: () => api<Usage>('/jingles/usage'),
-  create: (data: {
-    nomeEmpresa: string;
-    segmento: string;
-    estilo: string;
-    publicoAlvo: string;
-    diferenciais: string;
-  }) =>
+  create: (data: CreateJingleData) =>
     api<Jingle & { letraEstruturada?: { verso: string[]; refrao: string; callToAction: string; raw: string } }>(
       '/jingles',
       { method: 'POST', body: JSON.stringify(data) }
     ),
-  update: (id: string, data: Partial<Parameters<typeof jinglesApi.create>[0]>) =>
+  update: (id: string, data: Partial<CreateJingleData>) =>
     api<Jingle>(`/jingles/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   solicitarProducao: (id: string) =>
     api<Jingle>(`/jingles/${id}/solicitar-producao`, { method: 'POST' }),
